@@ -37,19 +37,24 @@ function bonusSummary(b: NonNullable<Mount["bonuses"]>): string {
     .join(" · ");
 }
 
-/** Petite modale de choix : uniquement les montures éligibles au cavalier (filtre moteur). */
+/**
+ * Petite modale de choix : uniquement les montures éligibles au cavalier (filtre moteur). origin est
+ * le peuple d'origine de cette figurine-là (cf. `effectiveOrigin`), qui décide de sa monture.
+ */
 export function MountPicker({
   cat,
   rider,
+  origin,
   currentId,
   onSet,
 }: {
   cat: Catalog;
   rider: Profile;
+  origin: string | undefined;
   currentId?: string;
   onSet: (mountId: string | null) => void;
 }) {
-  const eligible = [...eligibleMountsFor(cat, rider)].sort(
+  const eligible = [...eligibleMountsFor(cat, rider, origin)].sort(
     (a, b) => a.typeId.localeCompare(b.typeId) || a.level - b.level,
   );
   if (eligible.length === 0) return <p className="mdl-note">Aucune monture éligible pour cette figurine.</p>;

@@ -867,6 +867,7 @@ export function BuilderScreen({ store, onNew }: { store: ListStore; onNew: () =>
           <MountPicker
             cat={cat}
             rider={mountItem.p}
+            origin={effectiveOrigin(mountItem.p, mountItem.inst)}
             currentId={mountItem.inst.mount?.mountId}
             onSet={(mid) => {
               store.setMount(mountItem.inst.instanceId, mid);

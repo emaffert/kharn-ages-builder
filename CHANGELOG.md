@@ -7,6 +7,14 @@ Conventions : une entrée par date de mise en ligne, la plus récente en haut, r
 vue de l'utilisateur (ce qui change pour lui, pas comment c'est fait). Les détails techniques
 n'y figurent que lorsqu'ils ont une conséquence visible.
 
+## 2026-12-10
+
+### L'Agent sombre retrouve sa monture
+
+- **La monture de l'Agent sombre** : la fenêtre de choix propose de nouveau la monture de son
+  peuple d'origine (Koelod pour un Khérops, Quagga pour un Khârn, Mochère pour un Goun). Elle
+  affichait jusqu'ici « Aucune monture éligible », alors que le bouton de monture était proposé.
+
 ## 2026-11-28
 
 ### Des e-mails de compte en français

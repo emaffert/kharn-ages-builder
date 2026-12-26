@@ -31,7 +31,13 @@ import {
   wornEquipmentIds,
 } from "./magic";
 import { engineIdOf } from "../model/engineIds";
-import { forbidEquipmentParams, forbidRuleHits, freeWeaponsCarried, isFreeWeapon } from "./equipment";
+import {
+  forbidEquipmentParams,
+  forbidRuleHits,
+  freeWeaponsCarried,
+  isFreeWeaponAsCarried,
+  paidOwnUpgradeTicked,
+} from "./equipment";
 import { forbiddenMunitionLines, totalMunitionCost } from "./munitions";
 import { effectiveOrigin, needsOriginChoice, originFactionId } from "./origin";
 import {
@@ -87,16 +93,19 @@ export interface AvailableUpgrade {
   effectsText?: string;
 }
 
-/** Cet équipement remplit-il les conditions d'une amélioration de catalogue (ex. l'Affûtage) ? */
+/**
+ * Cet équipement remplit-il les conditions d'une amélioration de catalogue (ex. l'Affûtage) ?
+ * `tickedUpgradeIds` liste les améliorations cochées sur l'objet : une arme gratuite dont on paie une
+ * amélioration propre n'est plus gratuite (cf. `isFreeWeaponAsCarried`).
+ */
 export function catalogUpgradeApplies(
   u: CatalogUpgrade,
-  equipment: { category: string; cost?: number; tranchant?: boolean },
+  equipment: { category: string; cost?: number; tranchant?: boolean; upgrades?: readonly { id: string; cost: number }[] },
+  tickedUpgradeIds: readonly string[] = [],
 ): boolean {
   if (!u.equipmentCategories.includes(equipment.category as EquipmentCategory)) return false;
   if (u.requiresTranchant && !equipment.tranchant) return false;
-  // « Ne peut pas être appliqué sur une arme de corps à corps gratuite » : l'arme gratuite se
-  // reconnaît à son prix nul au catalogue, cf. `isFreeWeapon`.
-  if (u.forbiddenOnFreeWeapon && isFreeWeapon(equipment as Equipment)) return false;
+  if (u.forbiddenOnFreeWeapon && isFreeWeaponAsCarried(equipment as Equipment, tickedUpgradeIds)) return false;
   return true;
 }
 
@@ -110,11 +119,15 @@ export function catalogUpgradeApplies(
  * Les trois sortes partagent le même espace de noms dans `instance.equipmentUpgrades`, où seuls des
  * identifiants sont stockés. En cas d'homonymie, la plus spécifique l'emporte - l'intrinsèque
  * d'abord, puis celle du catalogue : une amélioration ne peut pas être comptée deux fois.
+ *
+ * `tickedUpgradeIds` liste les améliorations déjà cochées sur l'objet : payer les deux effets de
+ * l'Épée courte lui ouvre l'Affûtage (cf. `catalogUpgradeApplies`).
  */
 export function upgradesForEquipment(
   equipment: { category: string; cost?: number; tranchant?: boolean; upgrades?: readonly AvailableUpgrade[] },
   granted: readonly GrantedUpgrade[],
   catalogUpgrades: readonly CatalogUpgrade[] = [],
+  tickedUpgradeIds: readonly string[] = [],
 ): AvailableUpgrade[] {
   const own = (equipment.upgrades ?? []).map((u) => ({
     id: u.id,
@@ -124,7 +137,7 @@ export function upgradesForEquipment(
   }));
   const taken = new Set(own.map((u) => u.id));
   const fromCatalog = catalogUpgrades
-    .filter((u) => !taken.has(u.id) && catalogUpgradeApplies(u, equipment))
+    .filter((u) => !taken.has(u.id) && catalogUpgradeApplies(u, equipment, tickedUpgradeIds))
     .map((u) => ({ id: u.id, label: u.label, cost: u.cost, effectsText: u.effectsText }));
   for (const u of fromCatalog) taken.add(u.id);
   const fromEffects = granted
@@ -1077,6 +1090,23 @@ function validateSlaves(cat: Catalog, fdl: FerDeLance, inFdl: ResolvedInstance[]
           "Les esclaves ne peuvent être équipés que d'armes de corps à corps gratuites ou combattre à mains nues.",
         );
       }
+    }
+    // Une arme gratuite dont on paie une amélioration propre (les deux effets de l'Épée courte)
+    // devient payante, qu'elle soit achetée ou imprimée sur la carte.
+    const paid = wornEquipmentIds(slave.profile, slave.instance).filter((id) =>
+      paidOwnUpgradeTicked(
+        cat.equipment.find((e) => e.id === id),
+        slave.instance.equipmentUpgrades?.[id],
+      ),
+    );
+    for (const id of new Set(paid)) {
+      const name = cat.equipment.find((e) => e.id === id)?.name ?? id;
+      push(
+        slave,
+        "slave-paid-weapon",
+        `La figurine « ${slave.profile.name} » est esclave : son arme « ${name} » ne peut pas recevoir d'amélioration payante, elle cesserait d'être gratuite.`,
+        "Les esclaves ne peuvent être équipés que d'armes de corps à corps gratuites ou combattre à mains nues, aucun peuple ne se risque à les équiper plus richement.",
+      );
     }
   }
 
@@ -2184,7 +2214,7 @@ function equipmentOptionsCost(
   const equipment = cat.equipment.find((e) => e.id === equipId);
   if (!equipment || !upIds?.length) return 0;
   const available = new Map(
-    upgradesForEquipment(equipment, grantedList, cat.equipmentUpgrades).map((u) => [u.id, u]),
+    upgradesForEquipment(equipment, grantedList, cat.equipmentUpgrades, upIds).map((u) => [u.id, u]),
   );
   return upIds.reduce((n, upId) => n + (available.get(upId)?.cost ?? 0), 0);
 }

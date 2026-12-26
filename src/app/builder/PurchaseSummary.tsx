@@ -87,7 +87,7 @@ export function PurchaseSummary({
   const equipChip = (e: NonNullable<(typeof equip)[number]>): SummaryChip => {
     const munLines = resolveMunitionLines(munitionKindForEquip(cat, e.id), munitions[e.id]);
     const munCost = munLines.reduce((n, l) => n + l.price, 0);
-    const available = upgradesForEquipment(e, grantedUpgrades, cat.equipmentUpgrades);
+    const available = upgradesForEquipment(e, grantedUpgrades, cat.equipmentUpgrades, equipmentUpgrades[e.id]);
     const upsForE = (equipmentUpgrades[e.id] ?? [])
       .map((uid) => available.find((u) => u.id === uid))
       .filter((u): u is NonNullable<typeof u> => Boolean(u));

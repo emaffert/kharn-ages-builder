@@ -4,6 +4,7 @@ import {
   equipmentDiscount,
   equipmentMatchesEquipFilter,
   isFreeWeapon,
+  isFreeWeaponAsCarried,
   munitionKindForEquip,
   munitionTypesFor,
   resolveMunitionLines,
@@ -11,6 +12,7 @@ import {
   sealOfferedFor,
   sealRequiredFor,
   isSlaveIn,
+  paidOwnUpgradeTicked,
   slaveMayBuy,
   temboEquipmentSurcharge,
   type Catalog,
@@ -103,7 +105,8 @@ export function EquipPanel({
   const worn = [...activeBase, ...added, ...grantedEquipment]
     .map(eq)
     .filter((e): e is NonNullable<typeof e> => Boolean(e));
-  const holdsFreeWeapon = worn.some(isFreeWeapon);
+  // Une Épée courte dont on paie les deux effets n'est plus une arme gratuite (cf. `isFreeWeaponAsCarried`).
+  const holdsFreeWeapon = worn.some((e) => isFreeWeaponAsCarried(e, equipmentUpgrades[e.id]));
   // La limitation de mains ne s'applique qu'en jeu : on peut acheter autant d'armes que voulu.
   // L'armure, si : une seule par Safar, plus une armure cumulable (Gambison) sur son propre emplacement.
   const armorCap = 1;
@@ -250,9 +253,13 @@ export function EquipPanel({
   const upgradeRow = (e: Catalog["equipment"][number]) => {
     // Les améliorations propres à l'objet et celles qu'un effet lui octroie se cochent de la même
     // façon : une seule liste, produite par la règle du cœur (cf. `upgradesForEquipment`).
-    const ups = upgradesForEquipment(e, grantedUpgrades, cat.equipmentUpgrades);
-    if (ups.length === 0) return null;
     const active = equipmentUpgrades[e.id] ?? [];
+    // Un esclave ne paie aucune amélioration propre à son arme : elle cesserait d'être gratuite. Une
+    // case déjà cochée (liste importée) reste visible pour pouvoir la décocher.
+    const ups = upgradesForEquipment(e, grantedUpgrades, cat.equipmentUpgrades, active).filter(
+      (u) => !asSlave || active.includes(u.id) || !paidOwnUpgradeTicked(e, [u.id]),
+    );
+    if (ups.length === 0) return null;
     return (
       <div className="fe-upgrades">
         {ups.map((u) => (

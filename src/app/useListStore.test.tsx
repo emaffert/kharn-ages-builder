@@ -63,6 +63,20 @@ describe("useListStore", () => {
     expect(result.current.evaluation.costByInstance[larbin.instanceId]).toBe(0);
   });
 
+  it("décocher les deux effets de l'Épée courte décoche aussi l'Affûtage qu'ils ouvraient", () => {
+    const { result } = renderHook(() => useListStore("fangs"));
+    act(() => result.current.addMember("fangs-goulue-1"));
+    const id = result.current.fdl.members[0].instanceId;
+    act(() => result.current.addEquip(id, "epee-courte"));
+    act(() => result.current.toggleEquipmentUpgrade(id, "epee-courte", "up-1785221996426"));
+    act(() => result.current.toggleEquipmentUpgrade(id, "epee-courte", "affutage"));
+    expect(result.current.fdl.members[0].equipmentUpgrades).toEqual({
+      "epee-courte": ["up-1785221996426", "affutage"],
+    });
+    act(() => result.current.toggleEquipmentUpgrade(id, "epee-courte", "up-1785221996426"));
+    expect(result.current.fdl.members[0].equipmentUpgrades).toBeUndefined();
+  });
+
   it("moveMember réordonne les figurines", () => {
     const { result } = renderHook(() => useListStore("fangs"));
     act(() => result.current.addMember("fangs-goulue-1"));

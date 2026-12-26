@@ -22,15 +22,41 @@ export function isWeapon(e: Equipment | undefined): boolean {
  * n'en est pas une : c'est l'arme qui est gratuite dans les règles, pas l'aubaine du moment. Un objet
  * gratuit non plus (le Bol de Millet) : la règle parle d'armes.
  *
- * Trois règles s'y adossent : une seule arme gratuite par Safar et pas plus de la moitié du Fer de
- * Lance sous la même (FAQ 2026, cf. `validateFreeWeapons`), la Flèche hydre interdite sur un arc
- * gratuit (p.13, cf. `munitionTypeAllowedOn`), et l'esclave qui ne peut porter qu'une arme de corps
- * à corps gratuite (p.10, cf. `slaveMayBuy`).
+ * Quatre règles s'y adossent : une seule arme gratuite par Safar et pas plus de la moitié du Fer de
+ * Lance sous la même (FAQ 2026, cf. `validateFreeWeapons`), l'Affûtage interdit sur une arme de
+ * corps à corps gratuite et la Flèche hydre sur un arc gratuit (p.13, cf. `catalogUpgradeApplies`
+ * et `munitionTypeAllowedOn`), et l'esclave qui ne peut porter qu'une arme de corps à corps gratuite
+ * (p.10, cf. `slaveMayBuy`). Toutes sauf la Flèche hydre jugent l'arme telle que portée, avec ses
+ * améliorations : cf. `isFreeWeaponAsCarried`.
  */
 export function isFreeWeapon(e: Equipment | undefined): boolean {
   // Une arme octroyée par une carte (`grantedOnly`) n'est pas une arme gratuite : elle ne s'achète
   // pas, elle est comprise dans ce que la carte coûte. Cf. Ombre-Glace dans les Atouts de Mathys.
   return e != null && isWeapon(e) && e.cost === 0 && !e.grantedOnly;
+}
+
+/**
+ * Arme gratuite **telle que portée** : gratuite au catalogue, et sans amélioration payante qui lui
+ * soit propre cochée dessus. L'Épée courte dont on paie les deux effets devient une arme payante :
+ * elle sort des plafonds d'armes gratuites, ouvre l'Affûtage et n'est plus permise à un esclave.
+ * Une amélioration venue d'une carte (Borax, Empoisonner l'arme) ou des munitions n'y changent rien,
+ * pas plus qu'une remise qui ramènerait le prix à zéro : c'est la case cochée qui compte.
+ *
+ * `tickedUpgradeIds` liste les améliorations cochées sur cet objet (`instance.equipmentUpgrades`).
+ */
+export function isFreeWeaponAsCarried(
+  e: Equipment | undefined,
+  tickedUpgradeIds: readonly string[] = [],
+): boolean {
+  return isFreeWeapon(e) && !paidOwnUpgradeTicked(e, tickedUpgradeIds);
+}
+
+/** Une amélioration payante propre à l'objet figure-t-elle parmi `tickedUpgradeIds` ? */
+export function paidOwnUpgradeTicked(
+  e: { upgrades?: readonly { id: string; cost: number }[] } | undefined,
+  tickedUpgradeIds: readonly string[] = [],
+): boolean {
+  return (e?.upgrades ?? []).some((u) => u.cost > 0 && tickedUpgradeIds.includes(u.id));
 }
 
 /**
@@ -133,10 +159,11 @@ export function freeWeaponsCarried(
   profile: Profile,
   inst: ProfileInstance,
 ): { printed: string[]; bought: string[] } {
-  const eq = (id: string) => cat.equipment.find((e) => e.id === id);
+  const free = (id: string) =>
+    isFreeWeaponAsCarried(cat.equipment.find((e) => e.id === id), inst.equipmentUpgrades?.[id]);
   const printed = profile.baseEquipmentIds
-    .filter((id) => !inst.removedBaseEquipmentIds.includes(id) && isFreeWeapon(eq(id)))
+    .filter((id) => !inst.removedBaseEquipmentIds.includes(id) && free(id))
     .flatMap((id) => Array<string>(baseEquipmentCount(profile, id)).fill(id));
-  const bought = inst.addedEquipmentIds.filter((id) => isFreeWeapon(eq(id)));
+  const bought = inst.addedEquipmentIds.filter(free);
   return { printed, bought };
 }

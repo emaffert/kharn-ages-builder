@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState } from "react";
 import {
+  catalogUpgradeApplies,
   evaluateList,
   isMountEligible,
   sealRequiredFor,
@@ -411,9 +412,15 @@ export function useListStore(initialFactionId = "fangs", initialList?: ListDocum
       patchMember(instanceId, (m) => {
         const map = { ...(m.equipmentUpgrades ?? {}) };
         const cur = map[equipmentId] ?? [];
-        const next = cur.includes(upgradeId)
-          ? cur.filter((u) => u !== upgradeId)
-          : [...cur, upgradeId];
+        const unticked = cur.filter((u) => u !== upgradeId);
+        // Décocher les deux effets de l'Épée courte la rend de nouveau gratuite : l'Affûtage qu'ils
+        // ouvraient s'en va avec eux.
+        const equipment = catalog.equipment.find((e) => e.id === equipmentId);
+        const stillApplies = (u: string) => {
+          const cu = catalog.equipmentUpgrades?.find((x) => x.id === u);
+          return !cu || !equipment || catalogUpgradeApplies(cu, equipment, unticked);
+        };
+        const next = cur.includes(upgradeId) ? unticked.filter(stillApplies) : [...cur, upgradeId];
         if (next.length) map[equipmentId] = next;
         else delete map[equipmentId];
         return { ...m, equipmentUpgrades: Object.keys(map).length ? map : undefined };

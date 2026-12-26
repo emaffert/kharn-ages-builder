@@ -660,6 +660,48 @@ describe("armes gratuites", () => {
     );
     expect(half(res, "arc-court")).toHaveLength(0);
   });
+
+  // Payer les deux effets de l'Épée courte en fait une arme payante : elle sort des deux plafonds.
+  const DEUX_EFFETS = "up-1785221996426";
+  const epeePayee = (extra: string[] = []) =>
+    inst("fangs-larbin-1", {
+      addedEquipmentIds: ["epee-courte", ...extra],
+      equipmentUpgrades: { "epee-courte": [DEUX_EFFETS] },
+    });
+
+  it("une Épée courte aux deux effets payés n'entre pas dans le plafond de la moitié", () => {
+    const payees = evalFang([epeePayee(), epeePayee(), epeePayee(), inst("fangs-larbin-1")]);
+    expect(half(payees, "epee-courte")).toHaveLength(0);
+    const nue = () => inst("fangs-larbin-1", { addedEquipmentIds: ["epee-courte"] });
+    const gratuites = evalFang([nue(), nue(), nue(), inst("fangs-larbin-1")]);
+    expect(half(gratuites, "epee-courte")).toHaveLength(1);
+  });
+
+  it("une Épée courte aux deux effets payés laisse la place à une arme gratuite", () => {
+    expect(single(evalFang([epeePayee(["couteau"])]))).toHaveLength(0);
+    const nue = inst("fangs-larbin-1", { addedEquipmentIds: ["epee-courte", "couteau"] });
+    expect(single(evalFang([nue]))).toHaveLength(1);
+  });
+
+  it("une amélioration venue d'une carte ne rend pas l'arme payante", () => {
+    const borax = inst("fangs-larbin-1", {
+      addedEquipmentIds: ["couteau", "gourdin"],
+      equipmentUpgrades: { couteau: ["borax-arme"] },
+    });
+    expect(single(evalFang([borax]))).toHaveLength(1);
+  });
+
+  it("une remise qui couvre les deux effets ne rend pas l'Épée courte gratuite", () => {
+    // Le Commandant rembourse les 5 Ko des deux effets : la case cochée compte, pas le prix payé.
+    const g = inst("kherops-guerrier-1-1", {
+      removedBaseEquipmentIds: ["kherops-marteau"],
+      addedEquipmentIds: ["epee-courte", "couteau"],
+      equipmentUpgrades: { "epee-courte": [DEUX_EFFETS] },
+    });
+    const r = evaluateList(catalog, makeList([inst("kherops-commandant-3"), g], "kherops", "bataille"));
+    expect(r.costByInstance[g.instanceId]).toBe(79 - 14);
+    expect(single(r)).toHaveLength(0);
+  });
 });
 
 describe("validation magie & emplacements", () => {
@@ -1823,6 +1865,25 @@ describe("améliorations de catalogue (l'Affûtage)", () => {
     expect(ups("couteau")).not.toContain("affutage");
   });
 
+  it("l'est sur une Épée courte dont les deux effets sont payés", () => {
+    const epee = catalog.equipment.find((e) => e.id === "epee-courte")!;
+    const avec = (ticked: string[]) =>
+      upgradesForEquipment(epee, [], catalog.equipmentUpgrades, ticked).map((u) => u.id);
+    expect(avec([])).not.toContain("affutage");
+    expect(avec(["up-1785221996426"])).toContain("affutage");
+    const affutee = inst("fangs-goulue-1", {
+      addedEquipmentIds: ["epee-courte"],
+      equipmentUpgrades: { "epee-courte": ["up-1785221996426", "affutage"] },
+    });
+    const payee = inst("fangs-goulue-1", {
+      addedEquipmentIds: ["epee-courte"],
+      equipmentUpgrades: { "epee-courte": ["up-1785221996426"] },
+    });
+    const delta =
+      evalFang([affutee]).costByInstance[affutee.instanceId] - evalFang([payee]).costByInstance[payee.instanceId];
+    expect(delta).toBe(affutage.cost);
+  });
+
   it("ne l'est pas sur une armure ni sur un arc", () => {
     expect(ups("arc")).not.toContain("affutage");
     expect(catalog.equipment.filter((e) => e.category === "armure").every((e) => !ups(e.id).includes("affutage"))).toBe(
@@ -2009,6 +2070,19 @@ describe("Esclaves (LDR Saison 2, p. 10)", () => {
     };
     expect(slaveIssues(armee([GOURDIN]))).toEqual([]);
     expect(slaveIssues(armee(["epee-longue"])).map((i) => i.ruleId)).toEqual(["slave-equipment"]);
+  });
+
+  it("elle ne paie pas les deux effets de l'Épée courte", () => {
+    const armee = (ups: string[]) => {
+      const esclave = inst(PORTEUSE, {
+        addedEquipmentIds: ["epee-courte"],
+        equipmentUpgrades: ups.length ? { "epee-courte": ups } : undefined,
+      });
+      const sdg = inst("fangs-broutcha-2", { attachedInstanceIds: [esclave.instanceId] });
+      return evaluateList(carte, makeList([sdg, esclave, inst("fangs-goulue-1")], "fangs"));
+    };
+    expect(slaveIssues(armee([]))).toEqual([]);
+    expect(slaveIssues(armee(["up-1785221996426"])).map((i) => i.ruleId)).toEqual(["slave-paid-weapon"]);
   });
 
   it("un esclave ne mène pas un Fer de Lance", () => {

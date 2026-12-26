@@ -7,6 +7,18 @@ Conventions : une entrée par date de mise en ligne, la plus récente en haut, r
 vue de l'utilisateur (ce qui change pour lui, pas comment c'est fait). Les détails techniques
 n'y figurent que lorsqu'ils ont une conséquence visible.
 
+## 2026-12-26
+
+### L'Épée courte aux deux effets devient une arme payante
+
+- **Payer les deux effets de l'Épée courte** (5 Ko) en fait une arme payante : elle ne compte plus
+  dans la limite d'une arme gratuite par Safar, ni dans celle de la moitié du Fer de Lance équipée
+  de la même arme gratuite. Une remise qui couvre ces 5 Ko n'y change rien.
+- **L'Affûtage** devient disponible sur une Épée courte dont les deux effets sont payés. Décocher
+  les deux effets retire aussi l'Affûtage.
+- **Les esclaves** ne peuvent pas payer les deux effets de leur Épée courte : elle cesserait d'être
+  une arme gratuite.
+
 ## 2026-12-10
 
 ### L'Agent sombre retrouve sa monture

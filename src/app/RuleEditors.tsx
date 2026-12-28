@@ -1,6 +1,6 @@
 import { useState } from "react";
 import type { Catalog, Constraint, ConstraintScope, ConstraintType, Effect, EffectOperation, Selector } from "@core";
-import { CONSTRAINT_SCOPES, defaultConstraintScope, scopeIsChosen } from "@core";
+import { CONSTRAINT_SCOPES, defaultConstraintScope, LIST_LEVEL_OPS, scopeIsChosen } from "@core";
 import { SegmentedControl } from "@ui";
 import { describeConstraint, describeEffect } from "@ui/explain";
 import { EQUIPMENT_CATEGORIES, INPUT, removeAt, replaceAt } from "./admin/shared";
@@ -428,6 +428,9 @@ const bearerOnly = (e: Effect) => BEARER_ONLY_OPS.includes(e.operation.kind);
 const GROUP_TARGET_OPS: EffectOperation["kind"][] = ["limit-modifier"];
 const groupTarget = (e: Effect) => GROUP_TARGET_OPS.includes(e.operation.kind);
 
+/** Action qui porte sur la liste entière : l'effet n'a pas de cible (cf. `LIST_LEVEL_OPS`). */
+const listLevel = (e: Effect) => LIST_LEVEL_OPS.includes(e.operation.kind);
+
 const GROUP_TARGET_NOTE =
   "Relève la limite de recrutement des groupes correspondants - un groupe étant un modèle à un " +
   "niveau donné. Sans effet sur les profils uniques ou personnages, dont la limitation n'est pas un " +
@@ -443,6 +446,7 @@ type ScopeOwner = "target" | "condition" | "operation";
 
 function scopeOwner(e: Effect): ScopeOwner | null {
   if (!scopeMatters(e)) return null;
+  if (listLevel(e)) return "condition";
   if (!targetsSourceOnly(e)) return "target";
   return e.condition != null ? "condition" : "operation";
 }
@@ -455,7 +459,7 @@ const SCOPE_HINT: Record<ScopeOwner, string> = {
 
 /** L'effet ne vise-t-il que la figurine qui le porte ? (`cavalier` = `self` pour une monture.) */
 function targetsSourceOnly(e: Effect): boolean {
-  return Boolean(e.target.self || (e.target.cavalier && e.source.kind === "mount"));
+  return Boolean(e.target?.self || (e.target?.cavalier && e.source.kind === "mount"));
 }
 
 /**
@@ -465,6 +469,7 @@ function targetsSourceOnly(e: Effect): boolean {
  */
 function scopeMatters(e: Effect): boolean {
   if (bearerOnly(e)) return false;
+  if (listLevel(e)) return e.condition != null;
   const counts = ["stat-count", "stat-per-count", "stat-max", "skill-count"].includes(e.operation.kind);
   return !targetsSourceOnly(e) || e.condition != null || counts;
 }
@@ -490,6 +495,12 @@ function linkMatters(e: Effect): boolean {
 function withOperation(e: Effect, operation: EffectOperation): Effect {
   if (operation.kind === e.operation.kind) return { ...e, operation };
   const next: Effect = { ...e, operation };
+  if (LIST_LEVEL_OPS.includes(operation.kind)) {
+    delete next.target;
+    next.designation = undefined;
+    return next;
+  }
+  next.target ??= { self: true };
   if (BEARER_ONLY_OPS.includes(operation.kind)) {
     // Ces actions ne savent viser que le porteur, et jamais sous condition.
     next.target = { self: true };
@@ -603,6 +614,7 @@ export function EffectListEditor({
             {scopeOwner(e) === "operation" && scopeFieldFor(e, i, "operation")}
           </Block>
 
+          {!listLevel(e) && (
           <Block title="À qui il s'applique" note={groupTarget(e) ? GROUP_TARGET_NOTE : undefined}>
             {bearerOnly(e) ? (
               <p className="adm-block-note">
@@ -611,7 +623,7 @@ export function EffectListEditor({
               </p>
             ) : (
               <SelectorEditor
-                selector={e.target}
+                selector={e.target ?? {}}
                 cat={cat}
                 role="target"
                 sourceKind={e.source.kind}
@@ -622,6 +634,7 @@ export function EffectListEditor({
               />
             )}
           </Block>
+          )}
 
           {!bearerOnly(e) && (
           <Block

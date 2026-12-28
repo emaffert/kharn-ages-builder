@@ -146,7 +146,7 @@ export function sealFor(cat: Catalog, p: Profile): Equipment | undefined {
       equipmentReservedOk(e, p) &&
       (e.effects ?? []).some(
         (ef) =>
-          ef.target.self && ef.operation.kind === "grant-skill" && ef.operation.skillId === APATRIDE,
+          ef.target?.self && ef.operation.kind === "grant-skill" && ef.operation.skillId === APATRIDE,
       ),
   );
 }

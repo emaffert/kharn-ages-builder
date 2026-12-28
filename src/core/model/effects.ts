@@ -141,7 +141,14 @@ export const EffectSourceSchema = z.object({
 });
 export type EffectSource = z.infer<typeof EffectSourceSchema>;
 
-export const EffectSchema = z.object({
+/**
+ * Actions qui portent sur la liste entière et non sur des figurines : leur effet n'a pas de cible.
+ * Une cible présente y est tolérée et ignorée, pour que les catalogues qui en portent une restent lisibles.
+ */
+export const LIST_LEVEL_OPS: readonly EffectOperation["kind"][] = ["grant-pions"];
+
+export const EffectSchema = z
+  .object({
   id: z.string(),
   source: EffectSourceSchema,
   scope: EffectScopeSchema,
@@ -151,8 +158,8 @@ export const EffectSchema = z.object({
    * ex. « ≥3 Dogons ET ≥1 Père de famille ».
    */
   condition: z.union([SelectorSchema, z.array(SelectorSchema)]).optional(),
-  /** Cible de l'effet (peut être `self`). */
-  target: SelectorSchema,
+  /** Cible de l'effet (peut être `self`). Absente pour les actions de `LIST_LEVEL_OPS`. */
+  target: SelectorSchema.optional(),
   /**
    * Liaison à une autre figurine, et **verrou de l'effet** : présent, l'effet ne joue que si le
    * joueur a relié la figurine concernée à l'une de celles décrites par `of`. Pilote aussi l'UI de
@@ -166,5 +173,10 @@ export const EffectSchema = z.object({
   designation: z.object({ of: SelectorSchema, label: z.string().optional() }).optional(),
   operation: EffectOperationSchema,
   sourceText: z.string(),
-});
+  })
+  .superRefine((e, ctx) => {
+    if (e.target == null && !LIST_LEVEL_OPS.includes(e.operation.kind)) {
+      ctx.addIssue({ code: "custom", path: ["target"], message: "Cet effet doit avoir une cible." });
+    }
+  });
 export type Effect = z.infer<typeof EffectSchema>;

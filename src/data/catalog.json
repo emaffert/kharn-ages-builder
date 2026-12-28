@@ -1,5 +1,5 @@
 {
-  "version": "0.5.10",
+  "version": "0.5.11",
   "rulesVersion": "FAQ 2026-01",
   "settings": {
     "temboEquipmentSurcharge": {
@@ -9822,9 +9822,6 @@
             "id": "guilde-noire-courtisane-2"
           },
           "scope": "fer-de-lance",
-          "target": {
-            "self": true
-          },
           "operation": {
             "kind": "grant-pions",
             "amount": 2

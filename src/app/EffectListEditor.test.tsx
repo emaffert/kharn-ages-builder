@@ -278,3 +278,31 @@ describe("EffectListEditor - actions résolues hors du moteur", () => {
     expect(screen.getByText(/^À quelles conditions$/)).toBeTruthy();
   });
 });
+
+describe("EffectListEditor - une action qui porte sur la liste n'a pas de cible", () => {
+  const pions = (over: Partial<Effect> = {}): Effect => ({
+    id: "pions",
+    source: SOURCE,
+    scope: "fer-de-lance",
+    operation: { kind: "grant-pions", amount: 2 },
+    sourceText: "possède 2 PIONS",
+    ...over,
+  });
+
+  it("n'affiche pas « À qui il s'applique » pour « Offrir des P.I.O.N. »", () => {
+    render(<Harness initial={pions()} />);
+    open();
+    expect(screen.queryByText(/^À qui il s'applique$/)).toBeNull();
+    expect(screen.getByText(/^À quelles conditions$/)).toBeTruthy();
+  });
+
+  it("choisir l'action efface la cible, en changer la rétablit", () => {
+    let last: Effect | undefined;
+    render(<Harness initial={enginePowered({ target: { traits: ["goun"] } })} onChange={(e) => (last = e)} />);
+    open();
+    fireEvent.change(screen.getByRole("combobox", { name: /Action/i }), { target: { value: "grant-pions" } });
+    expect(last?.target).toBeUndefined();
+    fireEvent.change(screen.getByRole("combobox", { name: /Action/i }), { target: { value: "grant-skill" } });
+    expect(last?.target).toEqual({ self: true });
+  });
+});

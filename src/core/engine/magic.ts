@@ -117,7 +117,7 @@ export function innateSpellIds(
   traits: ReadonlySet<string>,
 ): string[] {
   const ids = borneEffects(cat, profile, inst, traits).flatMap(({ effect }) =>
-    effect.operation.kind === "grant-spell" && effect.target.self ? [effect.operation.spellId] : [],
+    effect.operation.kind === "grant-spell" && effect.target?.self ? [effect.operation.spellId] : [],
   );
   return [...new Set(ids)];
 }
@@ -151,7 +151,7 @@ export function spellGrants(
 ): SpellGrant[] {
   return borneEffects(cat, profile, inst, traits).flatMap(({ name, effect }) => {
     const op = effect.operation;
-    if (op.kind !== "grant-spell-choice" || !effect.target.self) return [];
+    if (op.kind !== "grant-spell-choice" || !effect.target?.self) return [];
     const explicit = new Set(op.spellIds ?? []);
     const choices = cat.spells.filter(
       (s) =>

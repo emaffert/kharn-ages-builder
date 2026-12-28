@@ -485,7 +485,7 @@ function collectEffectOccurrences(
       const sources = inFdl.filter((ri) => specialCardScopeMatches(card, ri));
       if (sources.length === 0) continue;
       for (const effect of card.effects) {
-        if (effect.target.self) {
+        if (effect.target?.self) {
           // Effet ciblant la source elle-même (ex. Syrga → « Embuscade ») : il faut l'identité de
           // chaque porteuse, donc une occurrence par figurine-source.
           for (const src of sources) {
@@ -699,10 +699,13 @@ function resolveTargets(occ: EffectOccurrence, resolved: ResolvedInstance[]): Re
   const pool = instancesInScope(resolved, effect.scope, occ.ferDeLanceId);
   // `self` = la figurine-source ; `cavalier` = le porteur d'une monture (l'effet de monture prend le
   // cavalier comme source, donc les deux visent la même instance ici).
-  if (effect.target.self || (effect.target.cavalier && effect.source.kind === "mount")) {
+  // Sans cible, l'effet porte sur la liste (`LIST_LEVEL_OPS`) et ne touche aucune figurine.
+  const { target } = effect;
+  if (!target) return [];
+  if (target.self || (target.cavalier && effect.source.kind === "mount")) {
     return pool.filter((ri) => ri.instance.instanceId === occ.sourceInstanceId);
   }
-  return pool.filter((ri) => instanceMatchesIdentity(effect.target, ri));
+  return pool.filter((ri) => instanceMatchesIdentity(target, ri));
 }
 
 function baseInstanceCost(ri: ResolvedInstance, idx: CatalogIndex, cat: Catalog): number {
@@ -847,8 +850,9 @@ function computeCosts(
     if (op.kind !== "cost-delta") continue;
     if (!conditionHolds(occ.effect.condition, occ.effect.scope, occ.ferDeLanceId, resolved)) continue;
 
+    const sel = occ.effect.target;
+    if (!sel) continue;
     for (const ri of resolveTargets(occ, resolved)) {
-      const sel = occ.effect.target;
       const hasFilter =
         (sel.equipmentCategories?.length ?? 0) > 0 ||
         (sel.equipmentIds?.length ?? 0) > 0 ||
@@ -1363,10 +1367,12 @@ function collectLimitBonuses(resolved: ResolvedInstance[], occurrences: EffectOc
     if (occ.effect.operation.kind !== "limit-modifier") continue;
     if (!conditionHolds(occ.effect.condition, occ.effect.scope, occ.ferDeLanceId, resolved)) continue;
     const amount = occ.effect.operation.amount;
+    const target = occ.effect.target;
+    if (!target) continue;
     const seen = new Set<string>();
     for (const ri of instancesInScope(resolved, occ.effect.scope, occ.ferDeLanceId)) {
       if (ri.profile.limitation.kind !== "X") continue;
-      if (!instanceMatchesIdentity(occ.effect.target, ri)) continue;
+      if (!instanceMatchesIdentity(target, ri)) continue;
       const key = limitGroupKey(ri);
       if (seen.has(key)) continue;
       seen.add(key);
@@ -2099,6 +2105,7 @@ function collectEquipmentCostRules(
     const op = occ.effect.operation;
     if (op.kind !== "cost-delta") continue;
     const sel = occ.effect.target;
+    if (!sel) continue;
     const hasFilter =
       (sel.equipmentCategories?.length ?? 0) > 0 ||
       (sel.equipmentIds?.length ?? 0) > 0 ||

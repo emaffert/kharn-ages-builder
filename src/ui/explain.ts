@@ -110,7 +110,7 @@ function carrierText(car: CarrierParams | undefined, cat: Catalog): string {
 }
 
 export function describeEffect(e: Effect, cat: Catalog): string {
-  const tgt = describeSelector(e.target, cat);
+  const tgt = e.target ? describeSelector(e.target, cat) : "la liste";
   const op = e.operation;
   let base: string;
   switch (op.kind) {
@@ -180,7 +180,7 @@ export function describeEffect(e: Effect, cat: Catalog): string {
       base = `${op.amount >= 0 ? "+" : ""}${op.amount} à la limitation (X) de ${tgt}`;
       break;
     case "grant-pions":
-      base = `Offre ${op.amount} P.I.O.N. à la liste, en plus de ceux achetés`;
+      base = `Offre ${op.amount} P.I.O.N. à la liste`;
       break;
     case "grant-mastery-die":
       base = `Octroie un dé de maîtrise (${op.domains.join(", ") || "vierge"}) à ${tgt}`;

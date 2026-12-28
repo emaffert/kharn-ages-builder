@@ -286,3 +286,20 @@ describe("suppression en cascade", () => {
     expect(JSON.stringify(catalog)).toBe(avant);
   });
 });
+
+describe("cible d'un effet", () => {
+  const withEffect = (effect: Record<string, unknown>) => {
+    const raw = structuredClone(catalog) as unknown as { profiles: { effects?: unknown[] }[] };
+    raw.profiles[0].effects = [effect];
+    return raw;
+  };
+  const base = { id: "x", source: { kind: "profile", id: catalog.profiles[0].id }, scope: "fer-de-lance", sourceText: "" };
+
+  it("est exigée pour une action qui touche des figurines", () => {
+    expect(() => parseCatalog(withEffect({ ...base, operation: { kind: "grant-skill", skillId: "riposte" } }))).toThrow();
+  });
+
+  it("est facultative pour une action qui porte sur la liste", () => {
+    expect(() => parseCatalog(withEffect({ ...base, operation: { kind: "grant-pions", amount: 2 } }))).not.toThrow();
+  });
+});

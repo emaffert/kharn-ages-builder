@@ -281,19 +281,21 @@ function guardDesignations(cat: Catalog): GuardDesignation[] {
   const out: GuardDesignation[] = [];
   for (const p of cat.profiles) {
     for (const e of p.effects ?? []) {
-      if (!e.designation) continue;
+      const target = e.target;
+      if (!e.designation || !target) continue;
       // `self` => le garde est la figurine source (ce profil) ; sinon la cible désigne le garde.
-      const guardMatch = e.target.self
+      const guardMatch = target.self
         ? (q: Profile) => q.id === p.id
-        : (q: Profile) => selectorMatchesProfile(e.target, q);
+        : (q: Profile) => selectorMatchesProfile(target, q);
       out.push({ guardMatch, of: e.designation.of, label: e.designation.label ?? DEFAULT_LINK_LABEL });
     }
   }
   for (const s of cat.specialCards) {
     for (const e of s.effects ?? []) {
-      if (!e.designation || e.target.self) continue; // `self` sur une carte n'a pas de source unique
+      const target = e.target;
+      if (!e.designation || !target || target.self) continue; // `self` sur une carte n'a pas de source unique
       out.push({
-        guardMatch: (q: Profile) => selectorMatchesProfile(e.target, q),
+        guardMatch: (q: Profile) => selectorMatchesProfile(target, q),
         of: e.designation.of,
         label: e.designation.label ?? DEFAULT_LINK_LABEL,
       });

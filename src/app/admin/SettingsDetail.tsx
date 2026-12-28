@@ -51,7 +51,7 @@ export function SettingsDetail({
         </div>
       </div>
 
-      <PageHeader title="Réglages" subtitle="Données de référence : grimoires, munitions, icônes." />
+      <PageHeader title="Réglages" subtitle="Données de référence : grimoires, P.I.O.N., munitions, icônes." />
 
       {/* ── Grimoires (ensemble fixe) ────────────────────────────── */}
       <Section title="Grimoires" icon="magic">
@@ -130,6 +130,14 @@ export function SettingsDetail({
         </div>
       </Section>
 
+      {/* ── P.I.O.N. (prix par rang d'achat) ─────────────────────── */}
+      <Section title="P.I.O.N." icon="cost">
+        <PionPricesEditor
+          prices={cat.settings?.pionPrices}
+          onChange={(pionPrices) => onUpdateSettings({ pionPrices })}
+        />
+      </Section>
+
       {/* ── Munitions (sortes → paliers de prix × types) ─────────── */}
       <Section title="Munitions" icon="equipment">
         <div className="flex flex-col gap-5">
@@ -167,6 +175,63 @@ export function SettingsDetail({
 
       <ConfirmDeleteDialog pending={pendingDelete} onClose={() => setPendingDelete(null)} />
 
+    </div>
+  );
+}
+
+/**
+ * Prix des P.I.O.N., un champ par rang d'achat : le premier acheté coûte le premier prix, le
+ * deuxième le suivant, etc. Le nombre de prix fixe combien un joueur peut en acheter.
+ */
+function PionPricesEditor({
+  prices,
+  onChange,
+}: {
+  prices: number[] | undefined;
+  onChange: (prices: number[] | undefined) => void;
+}) {
+  const enabled = prices != null;
+  const list = prices ?? [];
+  const cumul = list.map((_, i) => list.slice(0, i + 1).reduce((a, b) => a + b, 0));
+  return (
+    <div className="flex flex-col gap-3">
+      <p className="adm-faint text-xs">
+        Les joueurs achètent leurs P.I.O.N. depuis le bandeau de leur liste. Chaque P.I.O.N. a son prix
+        selon son rang : avec 3, 5 et 7 Ko, en acheter deux coûte 8 Ko. Le nombre de prix saisis est le
+        maximum qu'un joueur peut acheter. Les P.I.O.N. offerts par une figurine se règlent dans ses
+        effets, avec l'action « Offrir des P.I.O.N. ».
+      </p>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={enabled} onChange={(e) => onChange(e.target.checked ? [3, 5, 7] : undefined)} />
+        Proposer l'achat de P.I.O.N.
+      </label>
+      {enabled && (
+        <div className="flex flex-wrap items-end gap-2 text-sm">
+          {list.map((price, i) => (
+            <div key={i} className="flex items-end gap-1">
+              <Field label={`${i + 1}${i === 0 ? "er" : "e"} P.I.O.N. (Ko)`} className="w-32">
+                <input
+                  type="number"
+                  min={0}
+                  value={price}
+                  onChange={(e) => onChange(list.map((p, j) => (j === i ? Number(e.target.value) || 0 : p)))}
+                  className={INPUT}
+                  title={`Total pour ${i + 1} : ${cumul[i]} Ko`}
+                />
+              </Field>
+              {i === list.length - 1 && list.length > 1 && (
+                <RemoveButton onClick={() => onChange(list.slice(0, -1))} />
+              )}
+            </div>
+          ))}
+          <AddButton onClick={() => onChange([...list, list[list.length - 1] ?? 0])}>+ P.I.O.N.</AddButton>
+        </div>
+      )}
+      {enabled && list.length > 0 && (
+        <p className="adm-faint text-xs">
+          Totaux : {cumul.map((c, i) => `${i + 1} → ${c} Ko`).join(", ")}.
+        </p>
+      )}
     </div>
   );
 }

@@ -11,4 +11,5 @@ export * from "./origin";
 export * from "./recruitment";
 export * from "./slavery";
 export * from "./munitions";
+export * from "./pions";
 export * from "./wording";

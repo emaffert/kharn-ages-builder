@@ -275,6 +275,11 @@ export function EffectsHelp() {
           <strong>Modifier la limitation (X)</strong> - relève ou abaisse le nombre d'exemplaires
           recrutables des figurines visées. Sans effet sur les uniques et les personnages.
         </li>
+        <li>
+          <strong>Offrir des P.I.O.N.</strong> - des P.I.O.N. gratuits pour toute la liste, en plus de
+          ceux que le joueur achète. Chaque figurine qui porte l'effet en offre autant : deux Courtisanes
+          dans deux Fers de Lance en donnent le double.
+        </li>
       </ul>
 
       <HelpTitle>Effets qui changent la liste, effets de jeu</HelpTitle>

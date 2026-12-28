@@ -196,9 +196,11 @@ livrent ensemble.
 - Aucun coût, donc aucun impact budgétaire.
 - Saisie des 16 cartes, après avoir vérifié l'écart avec les 15 annoncées par le livret.
 
-**Hors périmètre - les PIONs.** Achat de 1 à 3 en phase d'adaptation, coût incrémental 5 / 10 / 15
-Ko, conditionné à une infériorité numérique et de niveau constatée **face à l'adversaire**. C'est un
-concept de mise en place de partie, pas de construction de liste : **le builder ne le gérera pas.**
+**Les P.I.O.N. : faits le 2026-12-26, hors de cette phase.** Contrairement à ce que prévoyait ce
+document, le builder les gère : 0 à 3 achetés pour toute la liste, au prix de 3, 5 puis 7 Ko
+(confirmé par le créateur, contre 5 / 10 / 15 dans le livre), réglable dans les Réglages de l'admin.
+La Courtisane en offre 2 en plus (effet `grant-pions`). La condition face à l'adversaire n'est pas
+contrôlée, puisque l'appli ne connaît pas l'adversaire : la modale se contente de la rappeler.
 
 **8 à 11 heures.**
 

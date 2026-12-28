@@ -1,11 +1,16 @@
 {
-  "version": "0.5.6",
+  "version": "0.5.10",
   "rulesVersion": "FAQ 2026-01",
   "settings": {
     "temboEquipmentSurcharge": {
       "per": 10,
       "amount": 3
-    }
+    },
+    "pionPrices": [
+      3,
+      5,
+      7
+    ]
   },
   "factions": [
     {
@@ -705,13 +710,11 @@
     },
     {
       "id": "champion-tribal",
-      "name": "Champion Tribal",
+      "name": "Champion Tribal 1",
       "factionId": "gouns",
       "profileIds": [
         "gouns-champion-tribal-javelots-2",
-        "gouns-champion-tribal-javelots-3",
-        "gouns-champion-tribal-ngao-2",
-        "gouns-champion-tribal-ngao-3"
+        "gouns-champion-tribal-javelots-3"
       ]
     },
     {
@@ -1401,6 +1404,15 @@
       "factionId": "affranchis",
       "profileIds": [
         "affranchis-repenti-1"
+      ]
+    },
+    {
+      "id": "model-1795539234995",
+      "name": "Champion tribal 2",
+      "factionId": "gouns",
+      "profileIds": [
+        "gouns-champion-tribal-ngao-3",
+        "gouns-champion-tribal-ngao-2"
       ]
     }
   ],
@@ -4258,8 +4270,7 @@
         }
       ],
       "baseEquipmentIds": [
-        "javelots-5",
-        "peintures-de-guerre"
+        "javelots-5"
       ],
       "masteryDice": [
         [
@@ -4306,9 +4317,7 @@
         }
       ],
       "baseEquipmentIds": [
-        "javelots-5",
-        "peintures-de-guerre",
-        "tatouages-tribaux"
+        "javelots-5"
       ],
       "masteryDice": [
         [
@@ -4334,7 +4343,7 @@
     },
     {
       "id": "gouns-champion-tribal-ngao-2",
-      "modelId": "champion-tribal",
+      "modelId": "model-1795539234995",
       "name": "Champion Tribal (Javelot & N'gao)",
       "level": 2,
       "factionId": "gouns",
@@ -4361,8 +4370,7 @@
       ],
       "baseEquipmentIds": [
         "javelot",
-        "n-gao",
-        "peintures-de-guerre"
+        "n-gao"
       ],
       "masteryDice": [
         [
@@ -4384,7 +4392,7 @@
     },
     {
       "id": "gouns-champion-tribal-ngao-3",
-      "modelId": "champion-tribal",
+      "modelId": "model-1795539234995",
       "name": "Champion Tribal (Javelot & N'gao)",
       "level": 3,
       "factionId": "gouns",
@@ -4410,9 +4418,7 @@
       ],
       "baseEquipmentIds": [
         "javelot",
-        "n-gao",
-        "peintures-de-guerre",
-        "tatouages-tribaux"
+        "n-gao"
       ],
       "masteryDice": [
         [
@@ -5769,7 +5775,11 @@
       "factionId": "kharns",
       "cost": 165,
       "limitation": {
-        "kind": "P"
+        "kind": "P",
+        "consumesSlotOf": {
+          "level": 3,
+          "modelId": "paladin"
+        }
       },
       "stats": {
         "v": 4,
@@ -8991,9 +9001,7 @@
           "skillId": "independant"
         }
       ],
-      "baseEquipmentIds": [
-        "godille-moringa"
-      ],
+      "baseEquipmentIds": [],
       "masteryDice": [
         [
           "defensive",
@@ -9806,6 +9814,24 @@
           "sourceText": ""
         }
       ],
+      "effects": [
+        {
+          "id": "courtisane-2-lache-pions",
+          "source": {
+            "kind": "profile",
+            "id": "guilde-noire-courtisane-2"
+          },
+          "scope": "fer-de-lance",
+          "target": {
+            "self": true
+          },
+          "operation": {
+            "kind": "grant-pions",
+            "amount": 2
+          },
+          "sourceText": "Lâche : possède 2 PIONS quel que soit l'effectif du Fer de Lance."
+        }
+      ],
       "rules": [
         {
           "label": "Lâche",
@@ -9957,7 +9983,7 @@
       ],
       "recruitment": [],
       "rules": [],
-      "cardImage": ""
+      "cardImage": "cards/model-fangs-demi-soeur"
     },
     {
       "id": "fangs-nyx-3",
@@ -10132,7 +10158,7 @@
           "text": "Limitée à 1 par allié possédant \"SDG\" si elle est jouée en tant qu'esclave"
         }
       ],
-      "cardImage": ""
+      "cardImage": "cards/model-gouns-porteuse-d-eau"
     },
     {
       "id": "tembos-patriarche-3",
@@ -10155,7 +10181,7 @@
       },
       "stature": 6,
       "pa": 10,
-      "pv": 2,
+      "pv": 42,
       "skills": [
         {
           "skillId": "tembo"
@@ -10293,7 +10319,7 @@
         }
       ],
       "rules": [],
-      "cardImage": ""
+      "cardImage": "cards/model-guilde-noire-goulue-sombre"
     },
     {
       "id": "guilde-noire-guerrier-sombre-kherops-1",
@@ -10361,7 +10387,7 @@
         }
       ],
       "rules": [],
-      "cardImage": ""
+      "cardImage": "cards/model-guilde-noire-guerrier-sombre-kherops"
     },
     {
       "id": "guilde-noire-guerrier-sombre-kharn-2",
@@ -10431,7 +10457,7 @@
         }
       ],
       "rules": [],
-      "cardImage": ""
+      "cardImage": "cards/model-guilde-noire-guerrier-sombre-kharn"
     },
     {
       "id": "guilde-noire-mongo-sombre-3",
@@ -10532,7 +10558,7 @@
           "text": "Le Mongo sombre augmente de 1 sa témérité par Mongo en jeu."
         }
       ],
-      "cardImage": ""
+      "cardImage": "cards/model-guilde-noire-mongo-sombre"
     },
     {
       "id": "guilde-noire-agent-sombre-1",
@@ -10793,7 +10819,7 @@
           "text": "\"détecter\" automatique une fois par activation."
         }
       ],
-      "cardImage": ""
+      "cardImage": "cards/model-guilde-noire-cameriste"
     },
     {
       "id": "kharns-martha-1",
@@ -10856,7 +10882,7 @@
           "text": "Subit 1 dégât de moins par attaque réussie contre elle."
         }
       ],
-      "cardImage": ""
+      "cardImage": "cards/model-kharns-martha"
     },
     {
       "id": "kharns-balthus-3",
@@ -11005,7 +11031,7 @@
           "text": "Protège 1 dégât systématique quelle que soit la source."
         }
       ],
-      "cardImage": ""
+      "cardImage": "cards/model-kherops-nagoi-khan"
     },
     {
       "id": "kherops-guerrier-iii-1",
@@ -11184,7 +11210,7 @@
       ],
       "recruitment": [],
       "rules": [],
-      "cardImage": ""
+      "cardImage": "cards/model-tembos-sage-du-conseil"
     },
     {
       "id": "affranchis-maraka-3",
@@ -12906,7 +12932,15 @@
       "category": "objet",
       "cost": 5,
       "effectsText": "+1 en attaque et aux dégâts.",
-      "cardImage": "cards/Gouns/champion-tribal-1.jpg"
+      "cardImage": "cards/Gouns/champion-tribal-1.jpg",
+      "reservedTo": {
+        "profileIds": [
+          "gouns-champion-tribal-javelots-2",
+          "gouns-champion-tribal-javelots-3",
+          "gouns-champion-tribal-ngao-2",
+          "gouns-champion-tribal-ngao-3"
+        ]
+      }
     },
     {
       "id": "tatouages-tribaux",
@@ -12914,7 +12948,13 @@
       "category": "objet",
       "cost": 10,
       "effectsText": "Immunisent à la terreur.",
-      "cardImage": "cards/Gouns/champion-tribal-1.jpg"
+      "cardImage": "cards/Gouns/champion-tribal-1.jpg",
+      "reservedTo": {
+        "profileIds": [
+          "gouns-champion-tribal-ngao-3",
+          "gouns-champion-tribal-javelots-3"
+        ]
+      }
     },
     {
       "id": "lance",
@@ -14740,7 +14780,12 @@
       "name": "Bol de Millet",
       "category": "objet",
       "cost": 0,
-      "effectsText": "Restaure 1D5 PV à un herbivore à son contact (2 utilisations)."
+      "effectsText": "Restaure 1D5 PV à un herbivore à son contact (2 utilisations).",
+      "reservedTo": {
+        "profileIds": [
+          "affranchis-vivandiere-2"
+        ]
+      }
     },
     {
       "id": "affranchis-arc-dague",
@@ -14768,6 +14813,15 @@
           "affranchis-stoppeur-2"
         ]
       }
+    },
+    {
+      "id": "paire-de-francisque",
+      "name": "Paire de Francisque",
+      "category": "arme-cac",
+      "cost": 15,
+      "hands": 2,
+      "effectsText": "+1 dégât. Peut être utilisée comme arme de tir (4\" max).",
+      "tranchant": true
     }
   ],
   "grimoires": [
@@ -17847,6 +17901,16 @@
     "cards/Affranchis/affranchis-swe-dova.jpg": "3a5d564951d9758a.webp",
     "cards/Affranchis/affranchis-tireur-yuntaishan.jpg": "3a34aaa283fed55a.webp",
     "cards/Affranchis/affranchis-vivandiere.jpg": "7b94407e1af33212.webp",
-    "cards/Guilde Noire/agent_sombre.jpg": "50c8cf0c55273818.webp"
+    "cards/Guilde Noire/agent_sombre.jpg": "50c8cf0c55273818.webp",
+    "cards/model-kharns-martha": "23b843978ac0aafe.webp",
+    "cards/model-fangs-demi-soeur": "51d6709224a4bf38.webp",
+    "cards/model-kherops-nagoi-khan": "1928d90833ff585d.webp",
+    "cards/model-gouns-porteuse-d-eau": "ac989d2bef7f4b3b.webp",
+    "cards/model-guilde-noire-cameriste": "04df1500a00305a4.webp",
+    "cards/model-tembos-sage-du-conseil": "6ab3a4dc9c4204f3.webp",
+    "cards/model-guilde-noire-mongo-sombre": "78a8f83f0a5abe20.webp",
+    "cards/model-guilde-noire-goulue-sombre": "d3e2e01c0f11f986.webp",
+    "cards/model-guilde-noire-guerrier-sombre-kharn": "3ba11562891d249e.webp",
+    "cards/model-guilde-noire-guerrier-sombre-kherops": "5c2e1e885e3f65b3.webp"
   }
 }

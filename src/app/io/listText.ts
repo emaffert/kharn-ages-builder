@@ -7,6 +7,7 @@ import {
   spellGrants,
   type Catalog,
   type ListDocument,
+  type PionsSummary,
   type ProfileInstance,
 } from "@core";
 import { newListId } from "./ids";
@@ -76,6 +77,7 @@ export function exportText(cat: Catalog, doc: ListDocument): string {
   const lines: string[] = [
     doc.name,
     `${fac} · ${doc.format === "escarmouche" ? "Escarmouche" : "Bataille"} · ${doc.pointsLimit ?? "?"} Ko · total ${ev.totalCost} Ko`,
+    ...(ev.pions && ev.pions.total > 0 ? [pionsLine(ev.pions)] : []),
     "",
   ];
   for (const fdl of doc.fersDeLance) {
@@ -99,6 +101,19 @@ export function exportText(cat: Catalog, doc: ListDocument): string {
     }
   }
   return lines.join("\n");
+}
+
+/**
+ * Ligne des P.I.O.N. de l'export, ex. « P.I.O.N. : 3 (1 acheté pour 3 Ko, 2 offerts) ». L'import en
+ * relit le nombre d'achetés.
+ */
+export function pionsLine(p: PionsSummary): string {
+  const s = (n: number) => (n > 1 ? "s" : "");
+  const free = p.total - p.bought;
+  const bought = p.bought > 0 ? `${p.bought} acheté${s(p.bought)} pour ${p.cost} Ko` : "";
+  const offered = free > 0 ? `${free} offert${s(free)}` : "";
+  if (bought && offered) return `P.I.O.N. : ${p.total} (${bought}, ${offered})`;
+  return `P.I.O.N. : ${bought || offered}`;
 }
 
 // ── Import (best-effort) ──────────────────────────────────────────────────────
@@ -139,6 +154,7 @@ export function importText(cat: Catalog, text: string): TextImportResult {
   let currentTop: ProfileInstance | null = null;
   let sawFirst = false;
   let parsedMeta = false;
+  let pions: number | undefined;
 
   for (const raw of rawLines) {
     const line = raw.trim();
@@ -162,6 +178,12 @@ export function importText(cat: Catalog, text: string): TextImportResult {
         continue;
       }
       // sinon : on ne « consomme » pas la ligne, elle sera traitée comme figurine ci-dessous.
+    }
+
+    // P.I.O.N. de la liste : seul le nombre d'achetés compte, les offerts se recalculent.
+    if (/^P\.?I\.?O\.?N\.?\s*:/i.test(line)) {
+      pions = Number(line.match(/(\d+)\s+achet/i)?.[1] ?? 0) || undefined;
+      continue;
     }
 
     // Détail d'une figurine : « mot-clé · valeur ».
@@ -289,6 +311,7 @@ export function importText(cat: Catalog, text: string): TextImportResult {
     createdAt: now,
     updatedAt: now,
     fersDeLance: [{ id: "fdl1", factionId, leaderInstanceId, members }],
+    ...(pions ? { pions } : {}),
     snapshot: { totalCost: 0, entries: [] },
   };
   return { doc, unresolved };

@@ -117,6 +117,8 @@ export interface ListStore {
   setFormat: (format: ListDocument["format"]) => void;
   /** Carte à portée Ost (sélection au niveau de la liste) : active/retire. */
   toggleOstCard: (cardId: string) => void;
+  /** Nombre de P.I.O.N. achetés pour la liste (0 retire le champ). */
+  setPions: (count: number) => void;
   setPointsLimit: (n: number | undefined) => void;
   newList: (factionId: string, opts?: { format?: ListDocument["format"]; pointsLimit?: number }) => void;
   /** `origin` : peuple choisi au recrutement, pour les profils qui laissent le choix (Agent sombre). */
@@ -199,6 +201,7 @@ export function useListStore(initialFactionId = "fangs", initialList?: ListDocum
         const next = cur.includes(cardId) ? cur.filter((x) => x !== cardId) : [...cur, cardId];
         return touch({ ...l, ost: { ...(l.ost ?? {}), cardIds: next.length ? next : undefined } });
       }),
+    setPions: (count) => setList((l) => touch({ ...l, pions: count > 0 ? count : undefined })),
     setPointsLimit: (pointsLimit) => setList((l) => touch({ ...l, pointsLimit })),
     newList: (factionId, opts) =>
       setList({

@@ -42,6 +42,8 @@ function defaultOperation(kind: EffectOperation["kind"]): EffectOperation {
       return { kind, domains: [] };
     case "grant-equipment":
       return { kind, equipmentIds: [] };
+    case "grant-pions":
+      return { kind, amount: 1 };
   }
 }
 
@@ -57,7 +59,7 @@ const OP_GROUPS: { group: string; kinds: EffectOperation["kind"][] }[] = [
     group: "Caractéristiques & compétences",
     kinds: ["stat-modifier", "stat-count", "stat-per-count", "stat-max", "skill-count"],
   },
-  { group: "Divers", kinds: ["spell-pages", "limit-modifier"] },
+  { group: "Divers", kinds: ["spell-pages", "limit-modifier", "grant-pions"] },
 ];
 
 /** Éditeur de l'opération d'un effet : menu d'action + champs conditionnés au type choisi. */
@@ -416,6 +418,16 @@ export function OperationEditor({
 
       {op.kind === "limit-modifier" && (
         <NumberField label="Montant" value={op.amount} onChange={(v) => onChange({ ...op, amount: v ?? 0 })} />
+      )}
+
+      {op.kind === "grant-pions" && (
+        <>
+          <NumberField label="P.I.O.N. offerts" value={op.amount} onChange={(v) => onChange({ ...op, amount: v ?? 0 })} />
+          <p className="adm-block-note">
+            Gratuits, ils s'ajoutent à ceux que le joueur achète. Chaque figurine qui porte cet effet
+            en offre autant.
+          </p>
+        </>
       )}
       </div>
     </div>

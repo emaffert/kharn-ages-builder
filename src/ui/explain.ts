@@ -179,6 +179,9 @@ export function describeEffect(e: Effect, cat: Catalog): string {
     case "limit-modifier":
       base = `${op.amount >= 0 ? "+" : ""}${op.amount} à la limitation (X) de ${tgt}`;
       break;
+    case "grant-pions":
+      base = `Offre ${op.amount} P.I.O.N. à la liste, en plus de ceux achetés`;
+      break;
     case "grant-mastery-die":
       base = `Octroie un dé de maîtrise (${op.domains.join(", ") || "vierge"}) à ${tgt}`;
       break;

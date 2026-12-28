@@ -479,6 +479,42 @@ body {
 .bld-errpop-line { padding: 7px 9px; font-size: 12.5px; color: var(--on-scorch); }
 .bld-actions { display: flex; align-items: center; gap: 8px; margin-left: 2px; }
 
+/* Pastille des P.I.O.N. : icône, total et libellé côte à côte ; le libellé s'efface sur téléphone. */
+.bld-pions { flex: none; display: inline-flex; align-items: center; gap: 7px; height: 40px; padding: 0 12px 0 9px;
+  border-radius: 10px; border: 1px solid var(--hair-strong); background: var(--tint-2); color: var(--bone);
+  font: inherit; cursor: pointer; transition: background .16s var(--ease), border-color .16s var(--ease); }
+.bld-pions:hover { background: var(--tint-3); border-color: color-mix(in srgb, var(--ember) 50%, transparent); }
+.bld-pions:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+.bld-pions-ico { width: 22px; height: 22px; color: var(--ember); flex: none; }
+.bld-pions-n { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bld-pions-txt { font-size: 12px; font-weight: 600; color: var(--bone-dim); }
+
+/* Modale des P.I.O.N. */
+.bld-pdlg-intro { margin: 0 0 4px; font-size: 13.5px; line-height: 1.5; color: var(--bone-dim); }
+.bld-pdlg-sec { display: flex; flex-direction: column; gap: 10px; margin: 14px -18px 0; padding: 14px 18px 0;
+  border-top: 1px solid var(--hair); }
+.bld-pdlg-head { display: flex; align-items: baseline; font-weight: 600; font-size: 15px; }
+.bld-pdlg-cost { margin-left: auto; color: var(--gold); font-weight: 700; font-variant-numeric: tabular-nums; }
+.bld-pdlg-free { margin-left: auto; color: var(--bone-dim); font-size: 13px; }
+.bld-pdlg-choices { display: grid; gap: 6px; }
+.bld-pdlg-choice { height: 54px; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 2px; border-radius: 9px; font: inherit; color: var(--bone); background: var(--tint-1);
+  border: 1px solid var(--hair-strong); cursor: pointer; transition: background .16s var(--ease), border-color .16s var(--ease); }
+.bld-pdlg-choice:hover { background: var(--tint-2); }
+.bld-pdlg-choice:focus-visible { outline: 2px solid var(--ember); outline-offset: 2px; }
+.bld-pdlg-choice[aria-checked="true"] { background: color-mix(in srgb, var(--ember) 16%, transparent);
+  border-color: var(--ember); }
+.bld-pdlg-choice .n { font-size: 16px; font-weight: 700; }
+.bld-pdlg-choice .ko { font-size: 11.5px; color: var(--bone-dim); font-variant-numeric: tabular-nums; }
+.bld-pdlg-note { margin: 0; font-size: 12.5px; line-height: 1.45; color: var(--bone-faint); }
+.bld-pdlg-src { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 10px; background: var(--tint-2); }
+.bld-pdlg-src .ico { width: 20px; height: 20px; color: var(--gold); flex: none; }
+.bld-pdlg-src .who { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.bld-pdlg-src .nm { font-weight: 600; }
+.bld-pdlg-src .txt { font-size: 12.5px; color: var(--bone-dim); }
+.bld-pdlg-src .amt { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+.bld-pdlg-total { margin-right: auto; font-size: 15px; }
+
 .bld-body { flex: 1; display: flex; min-height: 0; }
 
 /* Roster */
@@ -738,7 +774,9 @@ body {
    la jauge et la validité se placent directement dans la grille du bandeau. */
 @media (max-width: 560px) {
   .bld-listbar { display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto;
-    grid-template-areas: "back crest id valid" "gauge gauge gauge gauge"; gap: 10px; padding: 10px 12px; }
+    grid-template-areas: "back crest id valid" "gauge gauge gauge pions"; gap: 10px; padding: 10px 12px; }
+  .bld-pions { grid-area: pions; align-self: center; height: 44px; padding: 0 10px 0 7px; gap: 6px; }
+  .bld-pions-txt { display: none; }
   .bld-forge { display: contents; }
   .bld-back { grid-area: back; padding: 6px 8px; font-size: 16px; }
   .bld-back-txt { display: none; }

@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { catalog } from "@data";
 import type { ListDocument } from "@core";
-import { exportText, importText } from "./listText";
+import { exportText, importText, pionsLine } from "./listText";
 
 function makeDoc(): ListDocument {
   const now = "2026-07-02T00:00:00Z";
@@ -140,5 +140,39 @@ describe("sorts offerts", () => {
     const apathee = doc.fersDeLance[0].members.find((m) => m.profileId === "fangs-apathee-3")!;
     expect(apathee.grantedSpellIds).toBeUndefined();
     expect(unresolved.join("\n")).toContain("Séduction du Fiel");
+  });
+});
+
+describe("P.I.O.N.", () => {
+  it("l'export donne les achetés et les offerts, et l'import retrouve les achetés", () => {
+    const doc = makeDoc();
+    const withCourtisane: ListDocument = {
+      ...doc,
+      pions: 1,
+      fersDeLance: [
+        {
+          id: "fdl1",
+          factionId: "guilde-noire",
+          leaderInstanceId: "m",
+          members: [
+            { instanceId: "m", profileId: "guilde-noire-mathys-3", addedEquipmentIds: [], removedBaseEquipmentIds: [], spellIds: [] },
+            { instanceId: "c", profileId: "guilde-noire-courtisane-2", addedEquipmentIds: [], removedBaseEquipmentIds: [], spellIds: [] },
+          ],
+        },
+      ],
+    };
+    const txt = exportText(catalog, withCourtisane);
+    expect(txt).toContain("P.I.O.N. : 3 (1 acheté pour 3 Ko, 2 offerts)");
+    expect(importText(catalog, txt).doc.pions).toBe(1);
+  });
+
+  it("n'écrit pas de ligne quand la liste n'en a aucun", () => {
+    expect(exportText(catalog, makeDoc())).not.toContain("P.I.O.N.");
+  });
+
+  it("formule les cas sans offerts ou sans achetés", () => {
+    const base = { prices: [3, 5, 7], free: [] };
+    expect(pionsLine({ ...base, bought: 2, cost: 8, total: 2 })).toBe("P.I.O.N. : 2 achetés pour 8 Ko");
+    expect(pionsLine({ ...base, bought: 0, cost: 0, total: 2 })).toBe("P.I.O.N. : 2 offerts");
   });
 });

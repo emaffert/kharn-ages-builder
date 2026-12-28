@@ -127,6 +127,11 @@ export const EffectOperationSchema = z.discriminatedUnion("kind", [
    * domaines actifs de ce dé (offensive/defensive/objectif/tir/esoterique). Affiché sur la fiche.
    */
   z.object({ kind: z.literal("grant-mastery-die"), domains: z.array(MasteryDomainSchema) }),
+  /**
+   * Offre `amount` P.I.O.N. à la liste, en plus de ceux qu'elle achète (ex. la Courtisane en possède 2).
+   * Chaque figurine source compte : deux Courtisanes dans deux Fers de Lance en offrent 4.
+   */
+  z.object({ kind: z.literal("grant-pions"), amount: z.number() }),
 ]);
 export type EffectOperation = z.infer<typeof EffectOperationSchema>;
 

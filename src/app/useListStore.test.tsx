@@ -21,6 +21,17 @@ function withCatalog(cat: Catalog) {
 }
 
 describe("useListStore", () => {
+  it("setPions achète des P.I.O.N., facturés dans le total, et 0 retire le champ", () => {
+    const { result } = renderHook(() => useListStore("fangs"));
+    act(() => result.current.addMember("fangs-goulue-1"));
+    const base = result.current.evaluation.totalCost;
+    act(() => result.current.setPions(2));
+    expect(result.current.list.pions).toBe(2);
+    expect(result.current.evaluation.totalCost).toBe(base + 8);
+    act(() => result.current.setPions(0));
+    expect(result.current.list.pions).toBeUndefined();
+  });
+
   it("addMember ajoute une figurine et la désigne meneur", () => {
     const { result } = renderHook(() => useListStore("fangs"));
     act(() => result.current.addMember("fangs-apathee-3"));

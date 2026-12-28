@@ -109,6 +109,11 @@ export const ListDocumentSchema = z.object({
       cardIds: z.array(z.string()).optional(),
     })
     .optional(),
+  /**
+   * P.I.O.N. achetés pour toute la liste (l'Ost entier en Bataille). Leur prix vient de
+   * `CatalogSettings.pionPrices` ; ceux qu'offrent les figurines (effet `grant-pions`) n'y figurent pas.
+   */
+  pions: z.number().int().min(0).optional(),
   /** Instantané dénormalisé pour la portabilité (recalculé à l'ouverture). */
   snapshot: ListSnapshotSchema,
 });

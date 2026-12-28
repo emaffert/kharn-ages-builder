@@ -570,6 +570,11 @@ export const CatalogSettingsSchema = z.object({
    * Tembo - réservés au trait « tembo » - l'incluent déjà). Absent = mécanisme désactivé.
    */
   temboEquipmentSurcharge: z.object({ per: z.number(), amount: z.number() }).optional(),
+  /**
+   * Prix en Ko de chaque P.I.O.N. acheté, dans l'ordre d'achat (`[3, 5, 7]` : 3 Ko le premier, 8 Ko les
+   * deux, 15 Ko les trois). Sa longueur est le nombre maximal d'achats. Absent = P.I.O.N. non proposés.
+   */
+  pionPrices: z.array(z.number()).optional(),
 });
 export type CatalogSettings = z.infer<typeof CatalogSettingsSchema>;
 

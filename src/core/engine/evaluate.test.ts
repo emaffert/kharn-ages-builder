@@ -335,26 +335,27 @@ describe("validation des contraintes", () => {
     );
     expect(twoLevels.issues.some((i) => i.ruleId?.startsWith("limitation:"))).toBe(false);
 
-    // Champion Tribal N2 : deux variantes de loadout, limitation X=2 partagée → 2 + 1 = 3 > 2 → erreur.
+    // Guerrier khârn N2 : deux variantes de loadout, limitation X=3 partagée → 2 + 2 = 4 > 3 → erreur.
     const variantsOver = evaluateList(
       catalog,
       makeList(
         [
-          inst("gouns-champion-tribal-javelots-2"),
-          inst("gouns-champion-tribal-javelots-2"),
-          inst("gouns-champion-tribal-ngao-2"),
+          inst("kharns-guerrier-2"),
+          inst("kharns-guerrier-2"),
+          inst("kharns-guerrier-hache-2"),
+          inst("kharns-guerrier-hache-2"),
         ],
-        "gouns",
+        "kharns",
       ),
     );
-    expect(variantsOver.issues.some((i) => i.ruleId === "limitation:champion-tribal#2")).toBe(true);
+    expect(variantsOver.issues.some((i) => i.ruleId === "limitation:guerrier-kharn#2")).toBe(true);
 
-    // Champion Tribal N3 : deux variantes « U » → une de chaque = 2 > 1 → erreur (unicité partagée).
+    // Guerrier khârn N3 : deux variantes « U » → une de chaque = 2 > 1 → erreur (unicité partagée).
     const uniqueVariants = evaluateList(
       catalog,
-      makeList([inst("gouns-champion-tribal-javelots-3"), inst("gouns-champion-tribal-ngao-3")], "gouns"),
+      makeList([inst("kharns-guerrier-3"), inst("kharns-guerrier-hache-3")], "kharns"),
     );
-    expect(uniqueVariants.issues.some((i) => i.ruleId === "limitation:champion-tribal#3")).toBe(true);
+    expect(uniqueVariants.issues.some((i) => i.ruleId === "limitation:guerrier-kharn#3")).toBe(true);
   });
 
   it("Likan : somme des niveaux des rattachés ≤ niveau du porteur", () => {
@@ -2417,5 +2418,50 @@ describe("origine choisie au recrutement (Agent sombre)", () => {
       ).issues.filter((i) => i.ruleId?.startsWith("mount-"));
     expect(monte("kharns")).toHaveLength(0);
     expect(monte("gouns")).toHaveLength(1);
+  });
+});
+
+describe("P.I.O.N.", () => {
+  const withPions = (list: ListDocument, pions?: number): ListDocument => ({ ...list, pions });
+  const gn = (members: ProfileInstance[]) => makeList(members, "guilde-noire");
+
+  it("facture 3, 8 puis 15 Ko pour 1 à 3 P.I.O.N. achetés", () => {
+    const leader = () => [inst("guilde-noire-mathys-3")];
+    const base = evaluateList(catalog, gn(leader())).totalCost;
+    for (const [n, ko] of [[0, 0], [1, 3], [2, 8], [3, 15]] as const) {
+      const res = evaluateList(catalog, withPions(gn(leader()), n));
+      expect(res.totalCost - base).toBe(ko);
+      expect(res.pions).toMatchObject({ bought: n, cost: ko, total: n, free: [] });
+    }
+  });
+
+  it("signale un achat au-delà du nombre de prix du catalogue", () => {
+    const res = evaluateList(catalog, withPions(gn([inst("guilde-noire-mathys-3")]), 4));
+    expect(res.issues.some((i) => i.ruleId === "pions-max")).toBe(true);
+  });
+
+  it("la Courtisane en offre 2, en plus de ceux achetés, sans changer leur prix", () => {
+    const res = evaluateList(
+      catalog,
+      withPions(gn([inst("guilde-noire-mathys-3"), inst("guilde-noire-courtisane-2")]), 1),
+    );
+    expect(res.pions).toMatchObject({ bought: 1, cost: 3, total: 3, free: [{ label: "Courtisane", amount: 2, text: expect.stringContaining("2 PIONS") }] });
+  });
+
+  it("deux Courtisanes dans deux Fers de Lance en offrent 4", () => {
+    const fdl = (id: string) => {
+      const members = [inst("guilde-noire-mathys-3"), inst("guilde-noire-courtisane-2")];
+      return { id, factionId: "guilde-noire", leaderInstanceId: members[0].instanceId, members };
+    };
+    const list = { ...makeList([], "guilde-noire", "bataille"), fersDeLance: [fdl("a"), fdl("b")] };
+    expect(evaluateList(catalog, list).pions).toMatchObject({ total: 4, free: [{ label: "Courtisane", amount: 4 }] });
+  });
+
+  it("ne propose rien quand le catalogue n'a pas de prix de P.I.O.N.", () => {
+    const sans = { ...catalog, settings: { ...catalog.settings, pionPrices: undefined } };
+    const list = withPions(gn([inst("guilde-noire-mathys-3"), inst("guilde-noire-courtisane-2")]), 2);
+    const res = evaluateList(sans, list);
+    expect(res.pions).toBeUndefined();
+    expect(res.totalCost).toBe(evaluateList(sans, { ...list, pions: undefined }).totalCost);
   });
 });

@@ -7,6 +7,20 @@ Conventions : une entrée par date de mise en ligne, la plus récente en haut, r
 vue de l'utilisateur (ce qui change pour lui, pas comment c'est fait). Les détails techniques
 n'y figurent que lorsqu'ils ont une conséquence visible.
 
+## 2026-12-28
+
+### Les P.I.O.N. s'achètent dans le constructeur
+
+- **Une pastille P.I.O.N.** apparaît dans le bandeau de la liste, à côté du budget. Elle affiche le
+  nombre de P.I.O.N. de la liste ; un clic ouvre une fenêtre pour en acheter de 0 à 3.
+- **Leur prix** : 3 Ko pour le premier, 5 Ko pour le deuxième et 7 Ko pour le troisième, soit 3, 8
+  ou 15 Ko, comptés dans le budget de la liste.
+- **La Courtisane** en apporte 2 gratuitement, en plus de ceux achetés. En Bataille, chaque
+  Courtisane compte.
+- **L'export texte** indique les P.I.O.N. de la liste, et l'import retrouve ceux qui ont été achetés.
+- La fenêtre rappelle quand on peut en acheter (Fer de Lance en infériorité face à l'adversaire),
+  mais ne le vérifie pas : le constructeur ne connaît pas l'adversaire.
+
 ## 2026-12-26
 
 ### L'Épée courte aux deux effets devient une arme payante

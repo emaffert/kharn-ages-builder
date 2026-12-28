@@ -71,6 +71,7 @@ export const OP_LABELS: Record<EffectOperation["kind"], string> = {
   "skill-count": "Compétence = comptage de figurines",
   "spell-pages": "Pages de sorts",
   "limit-modifier": "Modifier la limitation (X)",
+  "grant-pions": "Offrir des P.I.O.N.",
 };
 
 /** Libellés français des types de contrainte (menu de choix). */

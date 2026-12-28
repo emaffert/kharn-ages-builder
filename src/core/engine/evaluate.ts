@@ -39,6 +39,7 @@ import {
   paidOwnUpgradeTicked,
 } from "./equipment";
 import { forbiddenMunitionLines, totalMunitionCost } from "./munitions";
+import { pionsCost, type FreePions, type PionsSummary } from "./pions";
 import { effectiveOrigin, needsOriginChoice, originFactionId } from "./origin";
 import {
   FRERE_D_ARMES,
@@ -196,6 +197,8 @@ export interface EvaluationResult {
    * Permet d'afficher le prix net sur chaque bouton (Magie) et sur la ligne de la figurine (résumé).
    */
   grimoireDiscount: Record<string, Record<string, number>>;
+  /** P.I.O.N. de la liste. Absent quand le catalogue n'en propose pas (`settings.pionPrices`). */
+  pions?: PionsSummary;
   issues: Issue[];
 }
 
@@ -576,6 +579,48 @@ function ostCardOccurrences(
     }
   }
   return out;
+}
+
+/**
+ * P.I.O.N. achetés et offerts. Un effet `grant-pions` compte une fois par figurine source, sous
+ * réserve de sa condition ; les sources de même nom sont regroupées sur une ligne.
+ */
+function collectPions(
+  cat: Catalog,
+  list: ListDocument,
+  resolved: ResolvedInstance[],
+  occurrences: EffectOccurrence[],
+  issues: Issue[],
+): PionsSummary | undefined {
+  const prices = cat.settings?.pionPrices;
+  if (!prices) return undefined;
+  const bought = list.pions ?? 0;
+  if (bought > prices.length) {
+    issues.push({
+      severity: "error",
+      ruleId: "pions-max",
+      message: `${bought} P.I.O.N. achetés pour un maximum de ${prices.length}.`,
+      sourceText: "",
+    });
+  }
+  const byLabel = new Map<string, FreePions>();
+  for (const occ of occurrences) {
+    const op = occ.effect.operation;
+    if (op.kind !== "grant-pions") continue;
+    if (!conditionHolds(occ.effect.condition, occ.effect.scope, occ.ferDeLanceId, resolved)) continue;
+    const label = effectSourceLabel(occ.effect, cat);
+    const prev = byLabel.get(label);
+    const amount = (prev?.amount ?? 0) + op.amount * (occ.sourceCount ?? 1);
+    byLabel.set(label, { label, amount, text: prev?.text ?? occ.effect.sourceText });
+  }
+  const free = [...byLabel.values()].filter((f) => f.amount > 0);
+  return {
+    bought,
+    cost: pionsCost(prices, bought),
+    prices: [...prices],
+    free,
+    total: bought + free.reduce((sum, f) => sum + f.amount, 0),
+  };
 }
 
 /** Coût des cartes d'Ost sélectionnées (facturé dès la sélection, même si la condition n'est pas remplie). */
@@ -2501,10 +2546,12 @@ export function evaluateList(cat: Catalog, list: ListDocument): EvaluationResult
     const gd = grantedDiceByInstance.get(id);
     if (gd && gd.length > 0) grantedMasteryDice[id] = gd;
   }
+  const pions = collectPions(cat, list, resolved, occurrences, issues);
   const totalCost =
     Object.values(costByInstance).reduce((s, c) => s + c, 0) +
     Object.values(mountCostByInstance).reduce((s, c) => s + c, 0) +
-    ostCardsCost(list, cat);
+    ostCardsCost(list, cat) +
+    (pions?.cost ?? 0);
 
   return {
     totalCost,
@@ -2523,6 +2570,7 @@ export function evaluateList(cat: Catalog, list: ListDocument): EvaluationResult
     grantedMasteryDice,
     mountAllonge,
     grimoireDiscount,
+    pions,
     issues,
   };
 }

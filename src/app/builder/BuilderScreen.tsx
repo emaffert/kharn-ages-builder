@@ -61,6 +61,7 @@ import { CardPreview } from "./CardPreview";
 import { FigureEditor } from "./FigureEditor";
 import { MountPicker, MountPreview, MountSheet } from "./MountDialog";
 import { OstPanel } from "./OstPanel";
+import { PionsChip, PionsDialog } from "./PionsDialog";
 import { PurchaseSummary } from "./PurchaseSummary";
 import { ArmorRibbon } from "./ArmorRibbon";
 import { MountSubline } from "./MountSubline";
@@ -83,6 +84,7 @@ export function BuilderScreen({ store, onNew }: { store: ListStore; onNew: () =>
   const [modal, setModal] = useState<Modal>(null);
   const [rosterQuery, setRosterQuery] = useState("");
   const [showRoster, setShowRoster] = useState(false); // tiroir roster (mobile : aside masqué)
+  const [showPions, setShowPions] = useState(false);
   const [saved, setSaved] = useState(false);
   const [confirmBack, setConfirmBack] = useState(false);
   // Réordonnancement : glisser depuis la poignée (petite distance d'activation pour préserver les clics).
@@ -680,6 +682,7 @@ export function BuilderScreen({ store, onNew }: { store: ListStore; onNew: () =>
               {remaining >= 0 ? `${remaining} Ko restants` : `${-remaining} Ko au-dessus`}
             </div>
           </div>
+          {evaluation.pions && <PionsChip pions={evaluation.pions} onOpen={() => setShowPions(true)} />}
           {isValid ? (
             <div className="bld-validity ok">
               <span className="big">✓</span> <span className="bld-validity-txt">Liste valide</span>
@@ -768,6 +771,9 @@ export function BuilderScreen({ store, onNew }: { store: ListStore; onNew: () =>
         <Button onClick={onSave}>Sauvegarder</Button>
       </div>
 
+      {showPions && evaluation.pions && (
+        <PionsDialog pions={evaluation.pions} onPick={store.setPions} onClose={() => setShowPions(false)} />
+      )}
       {/* Modale roster (mobile) : l'aside étant masqué sous `md`. */}
       {showRoster && (
         <Dialog open onOpenChange={(o) => !o && setShowRoster(false)} title={`Recruter · ${fac.name}`} size="md">
